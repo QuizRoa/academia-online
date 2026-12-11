@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JOlanguages · Clases de idiomas 1 a 1 en vivo (Prototipo)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = { theme: { extend: { colors: { brand: { 50:'#eef2ff',100:'#e0e7ff',500:'#4f46e5',600:'#4338ca',700:'#3730a3',900:'#1e1b4b' } }, fontFamily:{ sans:['Inter','system-ui','sans-serif'] } } } }
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+  body{font-family:'Inter',system-ui,sans-serif}
+  .fade{animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .scroll-thin::-webkit-scrollbar{width:6px}.scroll-thin::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:9px}
+</style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+<!-- ============ DATOS SIMULADOS (JSON) ============ -->
+<script id="data" type="application/json">
+{
+  "teachers": [
+    {
+      "id": 1, "name": "Emily Carter", "country": "Reino Unido 🇬🇧", "flag": "🇬🇧", "language": "Inglés",
+      "photo": "https://randomuser.me/api/portraits/women/44.jpg",
+      "badge": "Top #1 Global", "rank": 1, "rate": 25, "rating": 4.9, "reviews": 612, "classes": 3480, "students": 86, "response": "< 1 hora",
+      "focus": "Conversación sin libreto y pronunciación real",
+      "availability": ["hoy", "semana", "finde"],
+      "about": "Llevo 8 años enseñando inglés a hispanohablantes. No sigo un pensum rígido: cada clase parte de tus intereses (series, trabajo, viajes) y corregimos en tiempo real tu pronunciación y los errores que más se repiten. Mi objetivo es que dejes de traducir en tu cabeza y empieces a pensar en inglés.",
+      "method": ["Clases 100% conversacionales con correcciones al final", "Práctica de pronunciación con fonética y shadowing", "Resumen y vocabulario personalizado después de cada clase"],
+      "credentials": [["Inglés Nativo (C2)", "Nativa verificada"], ["CELTA - Cambridge", "Certificado verificado"], ["8 años de experiencia", "Más de 3,400 clases en la plataforma"], ["Español B2", "Entiende tus dudas en tu idioma"]],
+      "slots": {"Hoy": ["16:00", "18:30", "20:00"], "Mañana": ["09:00", "11:30", "17:00"], "Jueves": ["10:00", "15:00"], "Viernes": ["08:00", "14:00", "19:00"], "Sábado": ["10:30", "12:00"]},
+      "transcript": [[0, "Hi! I'm Emily, nice to meet you. I'm from Manchester, in the north of England."], [15, "I've been teaching English for eight years, and I absolutely love it."], [35, "In my classes, we don't follow a boring textbook. We just talk."], [55, "You choose the topic: your job, your favorite series, your next trip."], [72, "I'll help you sound natural and fix the mistakes you repeat the most."], [85, "Book a trial lesson and let's start speaking today. See you soon!"]],
+      "reviews_list": [["Valeria M.", "hace 3 días", 42, 5, "Emily es increíble. En 2 meses pasé de entender todo y no poder hablar a mantener conversaciones de 40 minutos. Sus correcciones de pronunciación son oro."], ["Carlos R.", "hace 1 semana", 18, 5, "Preparé mi entrevista en una multinacional con ella. Me dieron el puesto. Totalmente recomendada."], ["Andrea P.", "hace 3 semanas", 9, 4, "Muy paciente y divertida. Ojalá tuviera más horarios por la tarde, siempre se llenan rápido."]]
+    },
+    {
+      "id": 2, "name": "Daniel Okafor", "country": "Canadá 🇨🇦", "flag": "🇨🇦", "language": "Inglés",
+      "photo": "https://randomuser.me/api/portraits/men/32.jpg",
+      "badge": "Top 5% en la plataforma", "rank": 14, "rate": 18, "rating": 4.8, "reviews": 340, "classes": 1420, "students": 52, "response": "< 2 horas",
+      "focus": "Inglés técnico para entrevistas y trabajo remoto",
+      "availability": ["hoy", "semana"],
+      "about": "Ex reclutador IT en Toronto. Te preparo para entrevistas técnicas, reuniones con equipos internacionales y presentaciones en inglés. Simulamos entrevistas reales y te doy feedback inmediato sobre vocabulario, estructura y confianza.",
+      "method": ["Simulacros de entrevista con feedback detallado", "Vocabulario técnico (software, finanzas, marketing)", "Redacción de emails y LinkedIn en inglés profesional"],
+      "credentials": [["Inglés Nativo (C2)", "Nativo verificado"], ["TEFL 120h", "Certificado verificado"], ["5 años de experiencia", "1,400+ clases impartidas"], ["Ex reclutador IT", "Perfil profesional validado"]],
+      "slots": {"Hoy": ["19:00", "21:00"], "Mañana": ["07:30", "13:00", "20:00"], "Jueves": ["12:00", "18:00"], "Viernes": ["09:00", "16:30"], "Sábado": []},
+      "transcript": [[0, "Hello everyone! My name is Daniel, and I'm a teacher based in Toronto."], [18, "Before teaching, I worked as a tech recruiter for six years."], [38, "I know exactly what interviewers look for, and I'll prepare you for it."], [60, "We'll run mock interviews and polish your professional vocabulary."], [78, "If you want that remote job, let's practice together. Book a class!"]],
+      "reviews_list": [["Jorge L.", "hace 2 días", 15, 5, "Hicimos 3 simulacros de entrevista y entré a una empresa de EE.UU. Daniel sabe exactamente qué preguntan."], ["Mariana S.", "hace 2 semanas", 11, 5, "Súper práctico. Mi inglés para reuniones mejoró muchísimo."]]
+    },
+    {
+      "id": 3, "name": "Camille Laurent", "country": "Francia 🇫🇷", "flag": "🇫🇷", "language": "Francés",
+      "photo": "https://randomuser.me/api/portraits/women/68.jpg",
+      "badge": "Top 5% en la plataforma", "rank": 21, "rate": 15, "rating": 4.9, "reviews": 198, "classes": 960, "students": 34, "response": "< 3 horas",
+      "focus": "Francés para viajar, vivir y aprobar el DELF",
+      "availability": ["semana", "finde"],
+      "about": "Profesora de Lyon especializada en preparar alumnos para vivir o estudiar en Francia. Combinamos conversación, cultura y gramática solo cuando la necesitas. Si buscas el DELF B1/B2, trabajamos con exámenes reales.",
+      "method": ["Conversación guiada con situaciones reales (banco, médico, alquiler)", "Preparación DELF con exámenes oficiales", "Gramática explicada con ejemplos cotidianos"],
+      "credentials": [["Francés Nativo (C2)", "Nativa verificada"], ["Diplôme FLE - Université Lyon 2", "Título verificado"], ["6 años de experiencia", "960+ clases"], ["Inglés C1 / Español B2", "Idiomas de apoyo"]],
+      "slots": {"Hoy": [], "Mañana": ["10:00", "16:00"], "Jueves": ["11:00", "17:30"], "Viernes": ["13:00"], "Sábado": ["09:00", "11:00", "15:00"]},
+      "transcript": [[0, "Bonjour ! Je m'appelle Camille, j'ai trente ans et je viens de Lyon."], [20, "Je suis professeure de français depuis six ans."], [40, "J'aide mes élèves à parler avec confiance, dès la première leçon."], [62, "Que vous vouliez voyager, travailler ou passer le DELF, je vous accompagne."], [82, "À bientôt, j'espère !"]],
+      "reviews_list": [["Sofía G.", "hace 5 días", 24, 5, "Me mudé a Montreal y Camille me ayudó a perder el miedo a hablar. Muy cálida y profesional."], ["Pablo N.", "hace 1 mes", 12, 5, "Aprobé el DELF B1 gracias a sus simulacros."]]
+    },
+    {
+      "id": 4, "name": "Lucía Fernández", "country": "Argentina 🇦🇷", "flag": "🇦🇷", "language": "Español",
+      "photo": "https://randomuser.me/api/portraits/women/65.jpg",
+      "badge": "Top 5% en la plataforma", "rank": 9, "rate": 12, "rating": 4.9, "reviews": 275, "classes": 1890, "students": 61, "response": "< 1 hora",
+      "focus": "Español rioplatense y conversación para extranjeros",
+      "availability": ["hoy", "semana", "finde"],
+      "about": "Enseño español a estudiantes de todo el mundo, desde cero hasta nivel avanzado. Mis clases son relajadas: charlamos, reímos y aprendes expresiones que los libros no enseñan (¡hasta el voseo!).",
+      "method": ["Español coloquial y expresiones reales", "Corrección amable de errores frecuentes", "Material propio con música, series y noticias"],
+      "credentials": [["Español Nativo (C2)", "Nativa verificada"], ["Profesorado en Letras - UBA", "Título verificado"], ["7 años de experiencia", "1,890+ clases"], ["Inglés C1", "Explica en inglés si lo necesitas"]],
+      "slots": {"Hoy": ["15:00", "17:00", "22:00"], "Mañana": ["08:00", "12:00", "18:00"], "Jueves": ["09:30", "20:00"], "Viernes": ["11:00", "15:30"], "Sábado": ["10:00", "13:00"]},
+      "transcript": [[0, "¡Hola! Soy Lucía, vivo en Buenos Aires y soy profesora de español."], [18, "Hace siete años que ayudo a personas de todo el mundo a hablar con seguridad."], [40, "En mis clases hablamos de todo: música, viajes, trabajo."], [62, "Vas a aprender cómo se habla de verdad en la calle."], [80, "Reservá tu primera clase y empezamos. ¡Te espero!"]],
+      "reviews_list": [["Mark T.", "hace 1 día", 31, 5, "Lucía makes every class fun. I finally understand Argentinian Spanish!"], ["Anna K.", "hace 2 semanas", 20, 5, "Very patient and organized. Highly recommended."]]
+    },
+    {
+      "id": 5, "name": "Hiroshi Tanaka", "country": "Japón 🇯🇵", "flag": "🇯🇵", "language": "Japonés",
+      "photo": "https://randomuser.me/api/portraits/men/75.jpg",
+      "badge": "Top 5% en la plataforma", "rank": 33, "rate": 20, "rating": 4.8, "reviews": 121, "classes": 740, "students": 27, "response": "< 4 horas",
+      "focus": "Japonés práctico para anime, viaje y JLPT N5–N3",
+      "availability": ["semana"],
+      "about": "Desde Osaka, enseño japonés con un enfoque práctico: kana desde la primera semana, frases para el día a día y preparación para el JLPT. Si te gusta el anime o planeas viajar, tendremos clases muy motivadoras.",
+      "method": ["Hiragana y katakana en 2 semanas", "Frases útiles para viajar", "Preparación JLPT N5–N3"],
+      "credentials": [["Japonés Nativo", "Nativo verificado"], ["Certificado de Enseñanza de Japonés", "Verificado"], ["4 años de experiencia", "740+ clases"], ["Inglés B2", "Apoyo en inglés"]],
+      "slots": {"Hoy": [], "Mañana": ["06:00", "21:00"], "Jueves": ["06:30", "22:00"], "Viernes": ["07:00"], "Sábado": []},
+      "transcript": [[0, "こんにちは！田中ヒロシです。大阪から来ました。(Hello! I'm Hiroshi Tanaka, from Osaka.)"], [22, "日本語を教えて四年になります。(I have taught Japanese for four years.)"], [48, "アニメや旅行のための日本語も教えます。(I also teach Japanese for anime and travel.)"], [75, "一緒に頑張りましょう！(Let's do our best together!)"]],
+      "reviews_list": [["Diego V.", "hace 4 días", 14, 5, "Aprendí hiragana en dos semanas. Muy claro y organizado."], ["Karla E.", "hace 1 mes", 8, 4, "Excelente profesor, solo tiene horarios muy tempranos."]]
+    }
+  ],
+  "classroom": {
+    "chat": [["Emily", "Hi Alex! Ready for today's class? 😊"], ["Tú", "Yes! I want to practice job interview questions."]],
+    "notes": "📌 Tema de hoy: Job interviews\n\n• Tell me about yourself → Present simple + experience\n• \"I'm in charge of...\" (estoy a cargo de)\n• Pronunciación: 'comfortable' /ˈkʌmftəbl/\n\nTarea: grabar un audio de 1 min presentándote.",
+    "summary": "Hoy practicaste cómo presentarte en una entrevista de trabajo, usando el presente simple y el pasado para describir tu experiencia. Mejoraste la entonación en preguntas y corregimos 3 errores recurrentes con las preposiciones.",
+    "vocab": [["in charge of", "a cargo de", "I'm in charge of the sales team."], ["strengths", "fortalezas", "One of my strengths is teamwork."], ["deadline", "fecha límite", "I always meet my deadlines."], ["comfortable", "cómodo", "I feel comfortable speaking in public."], ["to improve", "mejorar", "I want to improve my pronunciation."]]
+  }
+}
+</script>
+
+<!-- ============ HEADER ============ -->
+<header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200">
+  <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+    <button onclick="go('catalog')" class="flex items-center gap-2 font-extrabold text-xl text-brand-600">
+      <span class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center"><i data-lucide="languages" class="w-5 h-5"></i></span>
+      JO<span class="text-slate-900">languages</span>
+    </button>
+    <nav class="flex items-center gap-2 text-sm font-semibold">
+      <button onclick="go('catalog')" id="nav-catalog" class="px-3 py-2 rounded-lg hover:bg-slate-100">Explorar profesores</button>
+      <button onclick="openClassroom()" class="px-3 py-2 rounded-lg bg-amber-400 hover:bg-amber-500 text-slate-900 flex items-center gap-1.5"><i data-lucide="video" class="w-4 h-4"></i><span class="hidden sm:inline">Demo Aula en Vivo</span><span class="sm:hidden">Aula</span></button>
+      <span class="hidden sm:block w-px h-6 bg-slate-200 mx-1"></span>
+      <div id="auth-nav" class="flex items-center gap-2"></div>
+    </nav>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<footer class="mt-16 border-t border-slate-200 bg-white py-8 text-center text-sm text-slate-500">
+  JOlanguages · Prototipo visual con datos simulados · Fase 0 de la propuesta
+</footer>
+
+<!-- ============ MODALES / OVERLAYS ============ -->
+<div id="modal-root"></div>
+<div id="chat-root"></div>
+<div id="classroom-root"></div>
+<div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[80] hidden bg-slate-900 text-white px-5 py-3 rounded-xl shadow-xl text-sm font-medium"></div>
+
+<script>
+/* ================== ESTADO ================== */
+const DB = JSON.parse(document.getElementById('data').textContent);
+const T = DB.teachers;
+const state = { view:'catalog', teacherId:null, tab:'about', slotDay:null, slotTime:null, filters:{lang:'', price:'', avail:''}, timer:null, videoTimer:null, classTimer:null };
+const $ = s => document.querySelector(s);
+const icons = () => lucide.createIcons();
+const stars = (n, size='w-4 h-4') => Array.from({length:5}, (_,i)=>`<i data-lucide="star" class="${size} ${i<Math.round(n)?'fill-amber-400 text-amber-400':'text-slate-300'} inline"></i>`).join('');
+const fmt = s => String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.remove('hidden'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.add('hidden'),2800); }
+function closeModal(){ clearInterval(state.videoTimer); $('#modal-root').innerHTML=''; }
+function modal(inner, wide='max-w-lg'){
+  $('#modal-root').innerHTML = `<div class="fixed inset-0 z-[60] bg-slate-900/60 flex items-center justify-center p-4" onclick="if(event.target===this)closeModal()">
+    <div class="bg-white rounded-2xl shadow-2xl w-full ${wide} max-h-[92vh] overflow-y-auto scroll-thin fade">${inner}</div></div>`;
+  icons();
+}
+
+/* ================== NAVEGACIÓN ================== */
+function go(view, id){
+  state.view=view; if(id) { state.teacherId=id; state.tab='about'; state.slotDay=null; state.slotTime=null; }
+  window.scrollTo({top:0,behavior:'smooth'});
+  view==='catalog' ? renderCatalog() : renderProfile();
+}
+
+/* ================== VISTA 1: CATÁLOGO ================== */
+function renderCatalog(){
+  const langs = [...new Set(T.map(t=>t.language))];
+  $('#app').innerHTML = `
+  <section class="bg-gradient-to-br from-brand-900 via-brand-700 to-brand-500 text-white">
+    <div class="max-w-7xl mx-auto px-4 py-12 md:py-16">
+      <span class="inline-flex items-center gap-2 bg-white/15 rounded-full px-3 py-1 text-xs font-semibold mb-4"><i data-lucide="radio" class="w-3.5 h-3.5 text-emerald-300"></i> Clases 1 a 1 en vivo · Sin suscripciones obligatorias</span>
+      <h1 class="text-3xl md:text-5xl font-extrabold leading-tight max-w-3xl">Aprende idiomas en vivo a tu ritmo con profesores autónomos</h1>
+      <p class="mt-3 text-indigo-100 max-w-2xl">Elige a tu profesor, mira su video de presentación y reserva tu primera clase en minutos. Tú decides cuándo, cuánto y cómo.</p>
+      <div class="mt-7 bg-white rounded-2xl p-3 shadow-xl grid md:grid-cols-4 gap-3 text-slate-800">
+        <label class="flex items-center gap-2 border border-slate-200 rounded-xl px-3 py-2"><i data-lucide="globe" class="w-5 h-5 text-brand-500"></i>
+          <select id="f-lang" class="w-full bg-transparent outline-none text-sm font-medium"><option value="">Todos los idiomas</option>${langs.map(l=>`<option>${l}</option>`).join('')}</select></label>
+        <label class="flex items-center gap-2 border border-slate-200 rounded-xl px-3 py-2"><i data-lucide="wallet" class="w-5 h-5 text-brand-500"></i>
+          <select id="f-price" class="w-full bg-transparent outline-none text-sm font-medium"><option value="">Cualquier precio</option><option value="15">Hasta $15/hr</option><option value="20">Hasta $20/hr</option><option value="25">Hasta $25/hr</option></select></label>
+        <label class="flex items-center gap-2 border border-slate-200 rounded-xl px-3 py-2"><i data-lucide="calendar-clock" class="w-5 h-5 text-brand-500"></i>
+          <select id="f-avail" class="w-full bg-transparent outline-none text-sm font-medium"><option value="">Cualquier horario</option><option value="hoy">Disponible hoy</option><option value="semana">Esta semana</option><option value="finde">Fin de semana</option></select></label>
+        <button onclick="applyFilters()" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-xl py-3 flex items-center justify-center gap-2"><i data-lucide="search" class="w-5 h-5"></i> Buscar</button>
+      </div>
+      <div class="mt-6 flex flex-wrap gap-x-8 gap-y-2 text-sm text-indigo-100">
+        <span class="flex items-center gap-2"><i data-lucide="shield-check" class="w-4 h-4 text-emerald-300"></i> Profesores verificados</span>
+        <span class="flex items-center gap-2"><i data-lucide="repeat" class="w-4 h-4 text-emerald-300"></i> Cambia de profesor gratis</span>
+        <span class="flex items-center gap-2"><i data-lucide="sparkles" class="w-4 h-4 text-emerald-300"></i> Resumen y vocabulario tras cada clase</span>
+      </div>
+    </div>
+  </section>
+  <section class="max-w-7xl mx-auto px-4 mt-10">
+    <div class="flex items-end justify-between mb-5"><div><h2 class="text-2xl font-extrabold">Profesores destacados</h2><p id="count" class="text-sm text-slate-500"></p></div></div>
+    <div id="cards" class="grid md:grid-cols-2 gap-5"></div>
+  </section>`;
+  $('#f-lang').value=state.filters.lang; $('#f-price').value=state.filters.price; $('#f-avail').value=state.filters.avail;
+  renderCards(); icons();
+}
+function applyFilters(){ state.filters={lang:$('#f-lang').value,price:$('#f-price').value,avail:$('#f-avail').value}; renderCards(); icons(); }
+function renderCards(){
+  const f=state.filters;
+  const list=T.filter(t=>(!f.lang||t.language===f.lang)&&(!f.price||t.rate<=+f.price)&&(!f.avail||t.availability.includes(f.avail)));
+  $('#count').textContent = `${list.length} profesor${list.length!==1?'es':''} encontrado${list.length!==1?'s':''}`;
+  $('#cards').innerHTML = list.length ? list.map(t=>`
+  <article class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg transition p-5 flex flex-col gap-4">
+    <div class="flex gap-4">
+      <div class="relative shrink-0"><img src="${t.photo}" alt="${t.name}" class="w-24 h-24 rounded-2xl object-cover"><span class="absolute -bottom-2 -right-2 bg-white rounded-full px-1.5 text-lg shadow">${t.flag}</span></div>
+      <div class="flex-1 min-w-0">
+        <div class="flex items-start justify-between gap-2">
+          <div><h3 class="font-bold text-lg leading-tight">${t.name}</h3><p class="text-sm text-slate-500">${t.language} · ${t.country}</p></div>
+          <div class="text-right"><p class="text-xl font-extrabold text-brand-600">$${t.rate}</p><p class="text-xs text-slate-500 -mt-1">por hora</p></div>
+        </div>
+        <span class="inline-flex items-center gap-1 mt-2 text-xs font-bold px-2.5 py-1 rounded-full ${t.rank===1?'bg-amber-100 text-amber-700':'bg-emerald-100 text-emerald-700'}"><i data-lucide="${t.rank===1?'trophy':'award'}" class="w-3.5 h-3.5"></i>${t.badge}</span>
+      </div>
+    </div>
+    <p class="text-sm text-slate-700 font-medium flex gap-2"><i data-lucide="message-circle" class="w-4 h-4 text-brand-500 mt-0.5 shrink-0"></i>“${t.focus}”</p>
+    <div class="grid grid-cols-3 text-center bg-slate-50 rounded-xl py-2.5 text-xs text-slate-500">
+      <div><p class="text-base font-bold text-slate-800 flex items-center justify-center gap-1"><i data-lucide="star" class="w-4 h-4 fill-amber-400 text-amber-400"></i>${t.rating}</p>calificación</div>
+      <div class="border-x border-slate-200"><p class="text-base font-bold text-slate-800">${t.reviews}</p>reseñas</div>
+      <div><p class="text-base font-bold text-slate-800">${t.classes.toLocaleString('en-US')}</p>clases</div>
+    </div>
+    <button onclick="openVideo(${t.id})" class="w-full border-2 border-brand-100 hover:border-brand-500 hover:bg-brand-50 text-brand-600 font-semibold rounded-xl py-2.5 flex items-center justify-center gap-2 transition"><i data-lucide="play-circle" class="w-5 h-5"></i>Ver video de 1:30 min</button>
+    <div class="flex gap-3">
+      <button onclick="go('profile',${t.id})" class="flex-1 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl py-2.5">Ver perfil completo</button>
+      <button onclick="openChat(${t.id})" class="flex-1 border border-slate-300 hover:bg-slate-50 font-semibold rounded-xl py-2.5 flex items-center justify-center gap-2"><i data-lucide="mail" class="w-4 h-4"></i>Contactar</button>
+    </div>
+  </article>`).join('') : `<div class="md:col-span-2 text-center py-16 text-slate-500"><i data-lucide="search-x" class="w-10 h-10 mx-auto mb-2"></i>No hay profesores con esos filtros. Prueba ampliando tu búsqueda.</div>`;
+}
+
+/* ================== VIDEO SIMULADO (1:30) ================== */
+function videoPlayer(t, id){
+  return `<div class="bg-slate-900 rounded-xl overflow-hidden">
+    <div class="relative aspect-video bg-cover bg-center" style="background-image:url('${t.photo}')">
+      <div class="absolute inset-0 bg-slate-900/45"></div>
+      <button id="${id}-play" onclick="toggleVideo('${id}',${t.id})" class="absolute inset-0 m-auto w-16 h-16 rounded-full bg-white/90 hover:bg-white text-brand-600 flex items-center justify-center shadow-xl"><i data-lucide="play" class="w-7 h-7 fill-current"></i></button>
+      <div class="absolute top-3 left-3 text-xs bg-black/60 text-white px-2 py-1 rounded-md flex items-center gap-1"><i data-lucide="languages" class="w-3 h-3"></i>${t.name} · ${t.language}</div>
+      <p id="${id}-sub" class="absolute bottom-3 left-3 right-3 text-center text-white text-sm md:text-base font-medium bg-black/65 rounded-lg px-3 py-2">▶ Pulsa play para escuchar la presentación</p>
+    </div>
+    <div class="px-4 py-3 flex items-center gap-3 text-white text-xs">
+      <span id="${id}-cur" class="tabular-nums">00:00</span>
+      <div id="${id}-bar" class="flex-1 h-2 bg-white/25 rounded-full cursor-pointer relative" onclick="seekVideo(event,'${id}',${t.id})"><div id="${id}-fill" class="h-2 bg-amber-400 rounded-full" style="width:0%"></div></div>
+      <span class="tabular-nums">01:30</span>
+    </div></div>
+    <details class="mt-3 bg-slate-50 rounded-xl p-3 text-sm"><summary class="cursor-pointer font-semibold flex items-center gap-2"><i data-lucide="captions" class="w-4 h-4 inline text-brand-500"></i> Ver transcripción completa</summary>
+      <ul class="mt-2 space-y-1.5 text-slate-600">${t.transcript.map(l=>`<li><span class="text-brand-600 font-mono text-xs">${fmt(l[0])}</span> ${l[1]}</li>`).join('')}</ul></details>`;
+}
+const vid = {};
+function paintVideo(id, tid){
+  const t=T.find(x=>x.id===tid), s=vid[id]; if(!s) return;
+  const fill=$('#'+id+'-fill'); if(!fill){ clearInterval(state.videoTimer); return; }
+  fill.style.width=(s.t/90*100)+'%'; $('#'+id+'-cur').textContent=fmt(s.t);
+  const line=[...t.transcript].reverse().find(l=>s.t>=l[0]); if(line) $('#'+id+'-sub').textContent=line[1];
+}
+function toggleVideo(id, tid){
+  vid[id]=vid[id]||{t:0,playing:false}; const s=vid[id]; s.playing=!s.playing;
+  const btn=$('#'+id+'-play');
+  btn.innerHTML=`<i data-lucide="${s.playing?'pause':'play'}" class="w-7 h-7 fill-current"></i>`; btn.classList.toggle('opacity-0',s.playing); btn.classList.toggle('hover:opacity-100',s.playing); icons();
+  clearInterval(state.videoTimer);
+  if(s.playing){ state.videoTimer=setInterval(()=>{ s.t+=1; if(s.t>=90){ s.t=90; s.playing=false; clearInterval(state.videoTimer); btn.classList.remove('opacity-0'); btn.innerHTML='<i data-lucide="rotate-ccw" class="w-7 h-7"></i>'; icons(); s.t=0; } paintVideo(id,tid); },250); } // x4 velocidad para la demo
+}
+function seekVideo(e,id,tid){ const r=$('#'+id+'-bar').getBoundingClientRect(); vid[id]=vid[id]||{t:0,playing:false}; vid[id].t=Math.round(((e.clientX-r.left)/r.width)*90); paintVideo(id,tid); }
+function openVideo(tid){
+  const t=T.find(x=>x.id===tid); vid['m']={t:0,playing:false};
+  modal(`<div class="p-5"><div class="flex justify-between items-center mb-3"><h3 class="font-bold text-lg">Presentación de ${t.name}</h3><button onclick="closeModal()" class="p-1 hover:bg-slate-100 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button></div>${videoPlayer(t,'m')}
+  <p class="text-xs text-slate-400 mt-3">Demo: el video se reproduce acelerado para la presentación.</p>
+  <div class="flex gap-3 mt-4"><button onclick="closeModal();go('profile',${t.id})" class="flex-1 bg-brand-600 text-white font-semibold rounded-xl py-2.5">Ver perfil completo</button></div></div>`, 'max-w-2xl');
+}
+
+/* ================== VISTA 2: PERFIL ================== */
+function renderProfile(){
+  const t=T.find(x=>x.id===state.teacherId); vid['p']={t:0,playing:false}; clearInterval(state.videoTimer);
+  $('#app').innerHTML = `
+  <div class="max-w-7xl mx-auto px-4 py-6">
+    <button onclick="go('catalog')" class="text-sm font-semibold text-brand-600 flex items-center gap-1 mb-4"><i data-lucide="arrow-left" class="w-4 h-4"></i>Volver a profesores</button>
+    <div class="grid lg:grid-cols-3 gap-6 items-start">
+      <div class="lg:col-span-2 space-y-6">
+        <section class="bg-white rounded-2xl border border-slate-200 p-5">
+          <div class="flex gap-5 flex-wrap sm:flex-nowrap">
+            <img src="${t.photo}" class="w-28 h-28 rounded-2xl object-cover" alt="${t.name}">
+            <div class="flex-1">
+              <h1 class="text-2xl font-extrabold">${t.name} <span class="text-xl">${t.flag}</span></h1>
+              <p class="text-slate-500">Profesor de ${t.language} · ${t.country}</p>
+              <span class="inline-flex items-center gap-1 mt-2 text-xs font-bold px-2.5 py-1 rounded-full ${t.rank===1?'bg-amber-100 text-amber-700':'bg-emerald-100 text-emerald-700'}"><i data-lucide="${t.rank===1?'trophy':'award'}" class="w-3.5 h-3.5"></i>${t.badge}</span>
+              <p class="mt-2 text-sm font-medium text-slate-700">“${t.focus}”</p>
+              <p class="mt-1 flex items-center gap-1 text-sm">${stars(t.rating)} <b class="ml-1">${t.rating}</b><span class="text-slate-500">(${t.reviews} reseñas)</span></p>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 md:grid-cols-5 gap-3 mt-5 text-center">
+            ${[['trophy','#'+t.rank,'Top Global por clases','text-amber-500'],['book-open-check',t.classes.toLocaleString('en-US'),'Clases impartidas','text-brand-500'],['users',t.students,'Alumnos activos','text-emerald-500'],['timer',t.response,'Tiempo de respuesta','text-sky-500'],['badge-dollar-sign','$'+t.rate,'Tarifa por hora','text-brand-600']]
+              .map(s=>`<div class="bg-slate-50 rounded-xl p-3"><i data-lucide="${s[0]}" class="w-5 h-5 mx-auto ${s[3]}"></i><p class="font-extrabold text-lg mt-1">${s[1]}</p><p class="text-xs text-slate-500">${s[2]}</p></div>`).join('')}
+          </div>
+        </section>
+        <section class="bg-white rounded-2xl border border-slate-200 p-5"><h2 class="font-bold text-lg mb-3 flex items-center gap-2"><i data-lucide="clapperboard" class="w-5 h-5 text-brand-500"></i>Video de presentación (1:30 min)</h2>${videoPlayer(t,'p')}</section>
+        <section class="bg-white rounded-2xl border border-slate-200">
+          <div class="flex border-b border-slate-200 text-sm font-semibold overflow-x-auto">
+            ${[['about','Sobre mí y Metodología'],['cv','CV e Idiomas Certificados'],['reviews','Reseñas de Alumnos ('+t.reviews_list.length+')']].map(x=>`<button id="tab-${x[0]}" onclick="setTab('${x[0]}')" class="px-5 py-3.5 whitespace-nowrap border-b-2">${x[1]}</button>`).join('')}
+          </div>
+          <div id="tab-content" class="p-5"></div>
+        </section>
+      </div>
+      <aside id="booking" class="lg:sticky lg:top-20 bg-white rounded-2xl border border-slate-200 shadow-lg p-5"></aside>
+    </div>
+  </div>`;
+  setTab(state.tab); renderBooking(); icons();
+}
+function setTab(tab){
+  state.tab=tab; const t=T.find(x=>x.id===state.teacherId);
+  ['about','cv','reviews'].forEach(k=>{ const b=$('#tab-'+k); b.className=`px-5 py-3.5 whitespace-nowrap border-b-2 ${k===tab?'border-brand-600 text-brand-600':'border-transparent text-slate-500 hover:text-slate-800'}`; });
+  const c={
+    about:`<p class="text-slate-700 leading-relaxed">${t.about}</p><h3 class="font-bold mt-5 mb-2">Cómo son mis clases</h3><ul class="space-y-2">${t.method.map(m=>`<li class="flex gap-2 text-slate-700"><i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-500 shrink-0"></i>${m}</li>`).join('')}</ul>
+      <div class="mt-5 bg-brand-50 text-brand-700 rounded-xl p-4 text-sm flex gap-3"><i data-lucide="sparkles" class="w-5 h-5 shrink-0"></i>Sin pensum rígido: tú defines tus objetivos y yo adapto cada clase.</div>`,
+    cv:`<div class="grid sm:grid-cols-2 gap-3">${t.credentials.map(c=>`<div class="border border-slate-200 rounded-xl p-4 flex gap-3"><span class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0"><i data-lucide="badge-check" class="w-5 h-5"></i></span><div><p class="font-semibold">${c[0]}</p><p class="text-xs text-emerald-600 font-medium">${c[1]}</p></div></div>`).join('')}</div>`,
+    reviews:`<div class="space-y-4">${t.reviews_list.map(r=>`<div class="border-b border-slate-100 pb-4 last:border-0"><div class="flex items-center justify-between"><div class="flex items-center gap-3"><span class="w-9 h-9 rounded-full bg-brand-100 text-brand-600 font-bold flex items-center justify-center">${r[0][0]}</span><div><p class="font-semibold text-sm">${r[0]}</p><p class="text-xs text-slate-500">${r[1]} · ${r[2]} clases tomadas</p></div></div><span>${stars(r[3])}</span></div><p class="text-slate-700 text-sm mt-2">${r[4]}</p></div>`).join('')}</div>`
+  };
+  $('#tab-content').innerHTML=`<div class="fade">${c[tab]}</div>`; icons();
+}
+function renderBooking(){
+  const t=T.find(x=>x.id===state.teacherId);
+  $('#booking').innerHTML=`
+    <div class="flex items-end justify-between"><div><p class="text-3xl font-extrabold text-brand-600">$${t.rate}<span class="text-sm text-slate-500 font-medium">/hora</span></p></div><span class="text-xs bg-emerald-100 text-emerald-700 font-bold px-2 py-1 rounded-full">1ª clase de prueba</span></div>
+    <h3 class="font-semibold mt-4 mb-2 text-sm flex items-center gap-2"><i data-lucide="calendar-days" class="w-4 h-4 text-brand-500"></i>Elige día y hora</h3>
+    <div class="flex gap-2 overflow-x-auto pb-2">${Object.keys(t.slots).map(d=>`<button onclick="pickDay('${d}')" class="px-3 py-2 rounded-lg text-sm font-semibold border whitespace-nowrap ${state.slotDay===d?'bg-brand-600 text-white border-brand-600':'border-slate-200 hover:border-brand-500'} ${t.slots[d].length?'':'opacity-40'}">${d}</button>`).join('')}</div>
+    <div class="grid grid-cols-3 gap-2 mt-2 min-h-[44px]">${state.slotDay ? (t.slots[state.slotDay].length ? t.slots[state.slotDay].map(h=>`<button onclick="pickTime('${h}')" class="py-2 rounded-lg text-sm font-semibold border ${state.slotTime===h?'bg-emerald-500 text-white border-emerald-500':'border-slate-200 hover:border-emerald-500'}">${h}</button>`).join('') : '<p class="col-span-3 text-sm text-slate-500">Sin horarios este día.</p>') : '<p class="col-span-3 text-sm text-slate-400">Selecciona un día para ver horarios.</p>'}</div>
+    <p class="text-xs text-slate-400 mt-2">Horario mostrado en tu zona horaria (GMT-4).</p>
+    <button onclick="openBooking()" class="w-full mt-4 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-xl py-3 flex items-center justify-center gap-2"><i data-lucide="calendar-check" class="w-5 h-5"></i>Reservar clase</button>
+    <button onclick="openChat(${t.id})" class="w-full mt-2 border border-slate-300 hover:bg-slate-50 font-semibold rounded-xl py-3 flex items-center justify-center gap-2"><i data-lucide="message-square" class="w-5 h-5"></i>Enviar mensaje</button>
+    <ul class="mt-4 text-xs text-slate-500 space-y-1.5"><li class="flex gap-2"><i data-lucide="shield-check" class="w-4 h-4 text-emerald-500"></i>Cancelación gratuita hasta 12 h antes</li><li class="flex gap-2"><i data-lucide="lock" class="w-4 h-4 text-emerald-500"></i>Pago seguro, liberado tras la clase</li></ul>`;
+  icons();
+}
+function pickDay(d){ state.slotDay=d; state.slotTime=null; renderBooking(); }
+function pickTime(h){ state.slotTime=h; renderBooking(); }
+function openBooking(){
+  const t=T.find(x=>x.id===state.teacherId);
+  if(!state.slotDay||!state.slotTime){ toast('Selecciona primero un día y una hora ⏰'); return; }
+  modal(`<div class="p-6" id="book-body">
+    <div class="flex justify-between"><h3 class="font-bold text-lg">Confirmar reserva</h3><button onclick="closeModal()" class="p-1 hover:bg-slate-100 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+    <div class="flex gap-3 items-center mt-4 bg-slate-50 rounded-xl p-3"><img src="${t.photo}" class="w-14 h-14 rounded-xl object-cover"><div><p class="font-semibold">${t.name}</p><p class="text-sm text-slate-500">Clase de ${t.language} · 50 min</p></div></div>
+    <dl class="mt-4 text-sm space-y-2"><div class="flex justify-between"><dt class="text-slate-500">Fecha</dt><dd class="font-semibold">${state.slotDay}</dd></div><div class="flex justify-between"><dt class="text-slate-500">Hora</dt><dd class="font-semibold">${state.slotTime}</dd></div><div class="flex justify-between border-t pt-2"><dt class="text-slate-500">Total</dt><dd class="font-extrabold text-brand-600 text-lg">$${t.rate}.00</dd></div></dl>
+    <textarea class="w-full mt-4 border border-slate-200 rounded-xl p-3 text-sm outline-none focus:border-brand-500" rows="2" placeholder="¿Qué te gustaría practicar en esta clase? (opcional)"></textarea>
+    <div class="mt-4 border border-slate-200 rounded-xl p-3 flex items-center gap-3 text-sm"><i data-lucide="credit-card" class="w-5 h-5 text-slate-500"></i>Visa •••• 4242 <span class="ml-auto text-xs text-slate-400">Simulado</span></div>
+    <button onclick="confirmBooking()" class="w-full mt-5 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl py-3">Confirmar y pagar $${t.rate}</button></div>`);
+}
+function confirmBooking(){
+  const t=T.find(x=>x.id===state.teacherId);
+  $('#book-body').innerHTML=`<div class="text-center py-6 fade"><span class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 mx-auto flex items-center justify-center"><i data-lucide="check" class="w-9 h-9"></i></span>
+  <h3 class="font-extrabold text-xl mt-4">¡Clase reservada!</h3><p class="text-slate-600 mt-1">${t.name} te espera el <b>${state.slotDay}</b> a las <b>${state.slotTime}</b>.</p><p class="text-xs text-slate-400 mt-1">Te enviamos un correo con el enlace al aula.</p>
+  <div class="flex gap-3 mt-6"><button onclick="closeModal()" class="flex-1 border border-slate-300 rounded-xl py-2.5 font-semibold">Cerrar</button><button onclick="closeModal();openClassroom()" class="flex-1 bg-amber-400 hover:bg-amber-500 rounded-xl py-2.5 font-bold">Entrar al aula (demo)</button></div></div>`; icons();
+}
+
+/* ================== CHAT FLOTANTE ================== */
+function openChat(tid){
+  const t=T.find(x=>x.id===tid);
+  $('#chat-root').innerHTML=`<div class="fixed bottom-4 right-4 z-[70] w-[22rem] max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col fade" style="height:26rem">
+    <div class="bg-brand-600 text-white rounded-t-2xl p-3 flex items-center gap-3"><img src="${t.photo}" class="w-9 h-9 rounded-full object-cover"><div class="flex-1"><p class="font-semibold text-sm leading-tight">${t.name}</p><p class="text-xs text-indigo-200 flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>En línea · responde en ${t.response}</p></div><button onclick="$('#chat-root').innerHTML=''"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+    <div id="chat-msgs" class="flex-1 overflow-y-auto p-3 space-y-2 text-sm bg-slate-50 scroll-thin"><div class="bg-white border border-slate-200 rounded-xl rounded-tl-none p-2.5 max-w-[85%]">¡Hola! 👋 Soy ${t.name.split(' ')[0]}. Cuéntame qué nivel tienes y qué quieres lograr, y te propongo un plan para la primera clase.</div></div>
+    <form onsubmit="sendChat(event,${t.id})" class="p-2 border-t flex gap-2"><input id="chat-in" class="flex-1 border border-slate-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-brand-500" placeholder="Escribe un mensaje..." autocomplete="off"><button class="bg-brand-600 text-white rounded-xl px-3"><i data-lucide="send" class="w-4 h-4"></i></button></form></div>`;
+  icons(); $('#chat-in').focus();
+}
+function sendChat(e,tid){
+  e.preventDefault(); const i=$('#chat-in'), v=i.value.trim(); if(!v) return; const box=$('#chat-msgs'), t=T.find(x=>x.id===tid);
+  box.innerHTML+=`<div class="bg-brand-600 text-white rounded-xl rounded-tr-none p-2.5 max-w-[85%] ml-auto">${v.replace(/</g,'&lt;')}</div>`; i.value=''; box.scrollTop=box.scrollHeight;
+  setTimeout(()=>{ if(!$('#chat-msgs')) return; box.innerHTML+=`<div class="bg-white border border-slate-200 rounded-xl rounded-tl-none p-2.5 max-w-[85%]">¡Perfecto! Con eso ya puedo preparar tu clase. Reserva el horario que prefieras y empezamos 🙌</div>`; box.scrollTop=box.scrollHeight; },1200);
+}
+
+/* ================== VISTA 3: AULA VIRTUAL ================== */
+function openClassroom(){
+  const t=T.find(x=>x.id===(state.teacherId||1)), c=DB.classroom; let sec=0, mic=true, cam=true;
+  $('#chat-root').innerHTML='';
+  $('#classroom-root').innerHTML=`<div class="fixed inset-0 z-[65] bg-slate-900 text-white flex flex-col fade">
+    <div class="h-12 px-4 flex items-center justify-between text-sm bg-slate-950/60"><span class="font-semibold flex items-center gap-2"><i data-lucide="languages" class="w-4 h-4 text-amber-400"></i>JOlanguages · Clase de ${t.language} con ${t.name}</span><span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span><span id="ctimer" class="tabular-nums">00:00</span></span></div>
+    <div class="flex-1 flex min-h-0 flex-col lg:flex-row">
+      <div class="flex-1 relative min-h-[40vh]"><img src="${t.photo}" class="absolute inset-0 w-full h-full object-cover opacity-90"><div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+        <span class="absolute bottom-3 left-3 bg-black/60 rounded-lg px-2.5 py-1 text-sm flex items-center gap-1.5"><i data-lucide="mic" class="w-3.5 h-3.5 text-emerald-400"></i>${t.name} (profesor)</span>
+        <div id="selfview" class="absolute top-3 right-3 w-36 sm:w-44 aspect-video rounded-xl bg-gradient-to-br from-indigo-500 to-violet-700 border-2 border-white/30 flex items-center justify-center shadow-xl"><span class="w-14 h-14 rounded-full bg-white/20 text-2xl font-bold flex items-center justify-center">A</span><span class="absolute bottom-1 left-2 text-xs">Alex (tú)</span></div>
+      </div>
+      <div class="lg:w-96 bg-white text-slate-800 flex flex-col min-h-0 h-[45vh] lg:h-auto">
+        <div class="flex border-b text-sm font-semibold"><button id="rt-chat" onclick="roomTab('chat')" class="flex-1 py-2.5 border-b-2">Chat</button><button id="rt-notes" onclick="roomTab('notes')" class="flex-1 py-2.5 border-b-2">Notas compartidas</button></div>
+        <div id="room-chat" class="flex flex-col flex-1 min-h-0"><div id="rc-msgs" class="flex-1 overflow-y-auto p-3 space-y-2 text-sm bg-slate-50 scroll-thin">${c.chat.map(m=>chatBubble(m[0],m[1])).join('')}</div>
+          <form onsubmit="roomSend(event)" class="p-2 border-t flex gap-2"><input id="rc-in" class="flex-1 border border-slate-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-brand-500" placeholder="Escribe en la clase..." autocomplete="off"><button class="bg-brand-600 text-white rounded-xl px-3"><i data-lucide="send" class="w-4 h-4"></i></button></form></div>
+        <div id="room-notes" class="hidden flex-1 flex-col min-h-0 p-3"><p class="text-xs text-emerald-600 font-semibold mb-1 flex items-center gap-1"><i data-lucide="users" class="w-3 h-3"></i>Editando en tiempo real con ${t.name.split(' ')[0]}</p><textarea class="flex-1 w-full border border-slate-200 rounded-xl p-3 text-sm outline-none resize-none">${c.notes}</textarea></div>
+      </div>
+    </div>
+    <div class="h-20 bg-slate-950 flex items-center justify-center gap-3 px-4 flex-wrap">
+      ${[['mic','mic','Micrófono'],['cam','video','Cámara'],['share','monitor-up','Compartir pantalla'],['board','pen-tool','Pizarra']].map(b=>`<button id="ctl-${b[0]}" onclick="ctl('${b[0]}')" title="${b[2]}" class="w-12 h-12 rounded-full bg-slate-700 hover:bg-slate-600 flex items-center justify-center"><i data-lucide="${b[1]}" class="w-5 h-5"></i></button>`).join('')}
+      <button onclick="endClass()" class="ml-3 bg-red-600 hover:bg-red-700 font-bold rounded-full px-6 h-12 flex items-center gap-2"><i data-lucide="phone-off" class="w-5 h-5"></i>Finalizar clase</button>
+    </div></div>`;
+  icons(); roomTab('chat'); window._ctl={mic:true,cam:true};
+  clearInterval(state.classTimer); state.classTimer=setInterval(()=>{ sec++; const e=$('#ctimer'); if(e) e.textContent=fmt(sec); else clearInterval(state.classTimer); },1000);
+}
+const chatBubble=(who,msg)=>`<div class="${who==='Tú'?'bg-brand-600 text-white ml-auto rounded-tr-none':'bg-white border border-slate-200 rounded-tl-none'} rounded-xl p-2.5 max-w-[85%]"><p class="text-[10px] opacity-70 font-semibold">${who}</p>${msg}</div>`;
+function roomTab(k){ ['chat','notes'].forEach(x=>{ $('#room-'+x).classList.toggle('hidden',x!==k); $('#room-'+x).classList.toggle('flex',x===k); $('#rt-'+x).className=`flex-1 py-2.5 border-b-2 ${x===k?'border-brand-600 text-brand-600':'border-transparent text-slate-500'}`; }); }
+function roomSend(e){ e.preventDefault(); const i=$('#rc-in'),v=i.value.trim(); if(!v) return; const b=$('#rc-msgs'); b.innerHTML+=chatBubble('Tú',v.replace(/</g,'&lt;')); i.value=''; b.scrollTop=b.scrollHeight;
+  setTimeout(()=>{ if(!$('#rc-msgs')) return; b.innerHTML+=chatBubble('Emily','Great! Let me add that to our shared notes 📝'); b.scrollTop=b.scrollHeight; },1100); }
+function ctl(k){
+  if(k==='mic'||k==='cam'){ _ctl[k]=!_ctl[k]; const b=$('#ctl-'+k); b.className=`w-12 h-12 rounded-full flex items-center justify-center ${_ctl[k]?'bg-slate-700 hover:bg-slate-600':'bg-red-600'}`; b.innerHTML=`<i data-lucide="${k==='mic'?(_ctl[k]?'mic':'mic-off'):(_ctl[k]?'video':'video-off')}" class="w-5 h-5"></i>`; icons();
+    if(k==='cam') $('#selfview').style.opacity=_ctl.cam?1:.35; }
+  else toast(k==='share'?'🖥️ Compartir pantalla (simulado)':'✏️ Pizarra colaborativa (simulado)');
+}
+function endClass(){
+  clearInterval(state.classTimer); $('#classroom-root').innerHTML=''; const c=DB.classroom, t=T.find(x=>x.id===(state.teacherId||1)); let rate=0;
+  modal(`<div class="p-6">
+    <div class="text-center"><span class="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 mx-auto flex items-center justify-center"><i data-lucide="party-popper" class="w-7 h-7"></i></span><h3 class="text-xl font-extrabold mt-3">¡Clase finalizada!</h3><p class="text-sm text-slate-500">Aquí tienes tu resumen inteligente. No necesitas guardar videos pesados.</p></div>
+    <div class="mt-5 bg-brand-50 rounded-xl p-4 text-sm text-slate-700"><p class="font-bold text-brand-700 flex items-center gap-2 mb-1"><i data-lucide="sparkles" class="w-4 h-4"></i>Resumen de la clase</p>${c.summary}</div>
+    <h4 class="font-bold mt-5 mb-2 text-sm">Vocabulario de hoy</h4>
+    <div class="border border-slate-200 rounded-xl divide-y text-sm">${c.vocab.map(v=>`<div class="p-3"><p><b class="text-brand-600">${v[0]}</b> — ${v[1]}</p><p class="text-slate-500 italic text-xs mt-0.5">“${v[2]}”</p></div>`).join('')}</div>
+    <button onclick="toast('🧠 Modo repaso (simulado): 5 tarjetas listas')" class="w-full mt-3 border-2 border-emerald-500 text-emerald-600 hover:bg-emerald-50 font-semibold rounded-xl py-2.5 flex items-center justify-center gap-2"><i data-lucide="brain" class="w-4 h-4"></i>Repasar vocabulario con tarjetas</button>
+    <div class="mt-6 border-t pt-5"><h4 class="font-bold">¿Cómo estuvo tu clase con ${t.name.split(' ')[0]}?</h4>
+      <div id="rate-stars" class="flex gap-1 my-2">${[1,2,3,4,5].map(n=>`<button onclick="setRate(${n})"><i data-lucide="star" class="w-8 h-8 text-slate-300"></i></button>`).join('')}</div>
+      <textarea id="rev-text" rows="3" class="w-full border border-slate-200 rounded-xl p-3 text-sm outline-none focus:border-brand-500" placeholder="Cuéntales a otros alumnos tu experiencia..."></textarea>
+      <button onclick="sendReview()" class="w-full mt-3 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl py-3">Enviar reseña</button></div></div>`, 'max-w-xl');
+  window._rate=0;
+}
+function setRate(n){ window._rate=n; document.querySelectorAll('#rate-stars i, #rate-stars svg').forEach((el,i)=>{ el.setAttribute('class',`w-8 h-8 ${i<n?'fill-amber-400 text-amber-400':'text-slate-300'}`); }); }
+function sendReview(){ if(!window._rate){ toast('Selecciona una calificación ⭐'); return; } closeModal(); toast('¡Gracias! Tu reseña fue publicada ✅'); }
+
+/* ================== AUTENTICACIÓN (SIMULADA) ================== */
+let user=null;
+function renderAuthNav(){
+  $('#auth-nav').innerHTML = user
+    ? `<div class="flex items-center gap-2"><span class="w-8 h-8 rounded-full bg-brand-600 text-white font-bold flex items-center justify-center">${user.name[0].toUpperCase()}</span><div class="hidden md:block leading-tight"><p class="text-sm font-semibold">${user.name.split(' ')[0]}</p><p class="text-[11px] ${user.role==='profesor'?'text-amber-600':'text-emerald-600'} font-bold uppercase">${user.role}${user.pending?' · en revisión':''}</p></div><button onclick="logout()" class="px-2 py-2 rounded-lg hover:bg-slate-100 text-slate-500" title="Salir"><i data-lucide="log-out" class="w-4 h-4"></i></button></div>`
+    : `<button onclick="openLogin()" class="px-3 py-2 rounded-lg hover:bg-slate-100">Iniciar sesión</button><button onclick="openRegister()" class="px-3 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white">Registrarse</button>`;
+  icons();
+}
+function logout(){ user=null; renderAuthNav(); toast('Sesión cerrada'); }
+const inp=(id,label,type='text',ph='')=>`<label class="block text-sm font-semibold mb-3">${label}<input id="${id}" type="${type}" placeholder="${ph}" class="mt-1 w-full border border-slate-200 rounded-xl px-3 py-2.5 font-normal outline-none focus:border-brand-500"></label>`;
+const sel=(id,label,opts)=>`<label class="block text-sm font-semibold mb-3">${label}<select id="${id}" class="mt-1 w-full border border-slate-200 rounded-xl px-3 py-2.5 font-normal outline-none focus:border-brand-500 bg-white">${opts.map(o=>`<option>${o}</option>`).join('')}</select></label>`;
+const authHead=(title,sub)=>`<div class="flex justify-between items-start"><div><h3 class="font-extrabold text-xl">${title}</h3><p class="text-sm text-slate-500">${sub}</p></div><button onclick="closeModal()" class="p-1 hover:bg-slate-100 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button></div>`;
+const socialBtns=`<div class="grid grid-cols-2 gap-2 my-4"><button onclick="toast('Google OAuth (simulado)')" class="border border-slate-200 rounded-xl py-2.5 text-sm font-semibold hover:bg-slate-50">Continuar con Google</button><button onclick="toast('Apple ID (simulado)')" class="border border-slate-200 rounded-xl py-2.5 text-sm font-semibold hover:bg-slate-50">Continuar con Apple</button></div><p class="text-center text-xs text-slate-400 mb-4">o con tu correo</p>`;
+function openLogin(){
+  modal(`<div class="p-6">${authHead('Bienvenido de nuevo','Inicia sesión en JOlanguages')}${socialBtns}${inp('l-email','Correo electrónico','email','tu@correo.com')}${inp('l-pass','Contraseña','password','••••••••')}
+  <button onclick="doLogin()" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl py-3">Iniciar sesión</button>
+  <p class="text-center text-sm text-slate-500 mt-4">¿No tienes cuenta? <button onclick="openRegister()" class="text-brand-600 font-semibold">Regístrate</button></p></div>`);
+}
+function doLogin(){
+  const e=$('#l-email').value.trim(); if(!e){ toast('Escribe tu correo'); return; }
+  user={name:e.split('@')[0].replace(/[._]/g,' ')||'Alumno',role:'alumno'}; closeModal(); renderAuthNav(); toast('¡Sesión iniciada! 👋');
+}
+function openRegister(){
+  modal(`<div class="p-6">${authHead('Crea tu cuenta','¿Cómo quieres usar JOlanguages?')}
+  <div class="grid sm:grid-cols-2 gap-3 mt-5">
+    <button onclick="registerForm('alumno')" class="text-left border-2 border-slate-200 hover:border-brand-500 hover:bg-brand-50 rounded-2xl p-4 transition"><span class="w-11 h-11 rounded-xl bg-brand-100 text-brand-600 flex items-center justify-center"><i data-lucide="graduation-cap" class="w-6 h-6"></i></span><p class="font-bold mt-3">Soy alumno</p><p class="text-sm text-slate-500">Quiero aprender un idioma con clases 1 a 1.</p></button>
+    <button onclick="registerForm('profesor')" class="text-left border-2 border-slate-200 hover:border-amber-500 hover:bg-amber-50 rounded-2xl p-4 transition"><span class="w-11 h-11 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center"><i data-lucide="presentation" class="w-6 h-6"></i></span><p class="font-bold mt-3">Soy profesor</p><p class="text-sm text-slate-500">Quiero dar clases, fijar mi tarifa y mi horario.</p></button>
+  </div>
+  <p class="text-center text-sm text-slate-500 mt-5">¿Ya tienes cuenta? <button onclick="openLogin()" class="text-brand-600 font-semibold">Inicia sesión</button></p></div>`);
+}
+function registerForm(role){
+  const prof=role==='profesor', langs=['Inglés','Español','Francés','Japonés','Alemán','Portugués','Italiano'];
+  modal(`<div class="p-6"><button onclick="openRegister()" class="text-sm text-brand-600 font-semibold flex items-center gap-1 mb-2"><i data-lucide="arrow-left" class="w-4 h-4"></i>Cambiar tipo de cuenta</button>
+  ${authHead(prof?'Regístrate como profesor':'Regístrate como alumno',prof?'Tu perfil será revisado antes de publicarse':'Empieza con una clase de prueba')}
+  <div class="mt-4">${inp('r-name','Nombre completo','text','Ej. Ana Pérez')}${inp('r-email','Correo electrónico','email','tu@correo.com')}${inp('r-pass','Contraseña','password','Mínimo 8 caracteres')}
+  ${prof?sel('r-lang','Idioma que enseñas',langs)+inp('r-rate','Tarifa por hora (USD)','number','15')+sel('r-exp','Experiencia',['Menos de 1 año','1 a 3 años','3 a 5 años','Más de 5 años'])
+  +`<div class="mb-3 text-xs bg-amber-50 text-amber-800 rounded-xl p-3 flex gap-2"><i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i>Después deberás subir tu video de presentación de 1:30 min y tus certificados para ser verificado.</div>`
+  :sel('r-lang','Idioma que quieres aprender',langs)+sel('r-level','Tu nivel actual',['Principiante (A1)','Básico (A2)','Intermedio (B1-B2)','Avanzado (C1+)'])}
+  <label class="flex gap-2 text-xs text-slate-500 mb-4"><input type="checkbox" checked class="mt-0.5">Acepto los Términos y la Política de Privacidad.</label></div>
+  <button onclick="doRegister('${role}')" class="w-full ${prof?'bg-amber-400 hover:bg-amber-500 text-slate-900':'bg-brand-600 hover:bg-brand-700 text-white'} font-bold rounded-xl py-3">Crear cuenta</button></div>`);
+}
+function doRegister(role){
+  const n=$('#r-name').value.trim(); if(!n||!$('#r-email').value.trim()){ toast('Completa nombre y correo'); return; }
+  user={name:n,role,pending:role==='profesor'}; renderAuthNav();
+  $('#modal-root .fade').innerHTML=`<div class="p-8 text-center"><span class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 mx-auto flex items-center justify-center"><i data-lucide="${role==='profesor'?'hourglass':'check'}" class="w-9 h-9"></i></span>
+  <h3 class="text-xl font-extrabold mt-4">${role==='profesor'?'¡Solicitud enviada!':'¡Cuenta creada!'}</h3>
+  <p class="text-slate-600 mt-1 text-sm">${role==='profesor'?'Revisaremos tu perfil en 24-48 h. Mientras tanto, completa tu video y certificados.':'Ya puedes explorar profesores y reservar tu clase de prueba.'}</p>
+  <button onclick="closeModal()" class="mt-6 w-full bg-brand-600 text-white font-bold rounded-xl py-3">${role==='profesor'?'Ir a mi panel (próximamente)':'Explorar profesores'}</button></div>`; icons();
+}
+
+/* ================== INICIO ================== */
+renderAuthNav();
+renderCatalog();
+</script>
+</body>
+</html>
