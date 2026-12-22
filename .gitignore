@@ -1,0 +1,4 @@
+# Archivos fuente de identidad (pesados: .ai, .psd, .pdf de >100 MB).
+# GitHub rechaza archivos de más de 100 MB, así que se quedan solo en local.
+# Las versiones optimizadas para la web están en assets/brand/
+Identidad/
