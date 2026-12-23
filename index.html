@@ -37,7 +37,7 @@ tailwind.config = { theme: { extend: {
   .scroll-thin::-webkit-scrollbar{width:6px}.scroll-thin::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:9px}
 </style>
 </head>
-<body class="bg-slate-50 text-slate-800">
+<body class="bg-slate-50 text-slate-800 overflow-x-hidden">
 
 <!-- ============ DATOS SIMULADOS (JSON) ============ -->
 <script id="data" type="application/json">
@@ -134,7 +134,7 @@ tailwind.config = { theme: { extend: {
   </div>
 </header>
 
-<main id="app"></main>
+<main id="app" class="overflow-x-hidden"></main>
 
 <footer class="mt-16 bg-navy text-white/70 text-sm">
   <div class="brand-stripe h-1.5"></div>
@@ -189,17 +189,17 @@ function renderCatalog(){
     <div class="pointer-events-none absolute -top-24 -left-24 w-72 h-72 rounded-full bg-brand-500/25 blur-3xl"></div>
     <div class="pointer-events-none absolute -bottom-32 right-1/3 w-80 h-80 rounded-full bg-ocean-500/20 blur-3xl"></div>
     <div class="relative max-w-7xl mx-auto px-4 py-12 md:py-16 grid lg:grid-cols-[1.75fr_1fr] gap-10 items-center">
-    <div>
-      <span class="inline-flex items-center gap-2 bg-white/10 ring-1 ring-white/15 rounded-full px-3 py-1 text-xs font-semibold mb-4"><i data-lucide="radio" class="w-3.5 h-3.5 text-leaf-300"></i> Clases 1 a 1 en vivo · Sin suscripciones obligatorias</span>
+    <div class="min-w-0">
+      <span class="inline-flex flex-wrap items-center gap-2 max-w-full bg-white/10 ring-1 ring-white/15 rounded-full px-3 py-1 text-xs font-semibold mb-4"><i data-lucide="radio" class="w-3.5 h-3.5 text-leaf-300 shrink-0"></i> Clases 1 a 1 en vivo · Sin suscripciones obligatorias</span>
       <h1 class="text-3xl md:text-5xl font-extrabold leading-tight max-w-3xl">Aprende idiomas en vivo <span class="font-serif italic font-medium text-sun-400">a tu ritmo</span> con profesores <span class="text-brand-500">autónomos</span></h1>
       <p class="mt-3 text-white/80 max-w-2xl">Elige a tu profesor, mira su video de presentación y reserva tu primera clase en minutos. Tú decides cuándo, cuánto y cómo.</p>
       <div class="mt-7 bg-white rounded-2xl p-3 shadow-xl grid md:grid-cols-[1fr_1fr_1fr_auto] gap-3 text-slate-800">
-        <label class="flex items-center gap-2 border border-slate-200 rounded-xl px-3 py-2"><i data-lucide="globe" class="w-5 h-5 text-brand-500"></i>
-          <select id="f-lang" class="w-full bg-transparent outline-none text-sm font-medium"><option value="">Todos los idiomas</option>${langs.map(l=>`<option>${l}</option>`).join('')}</select></label>
-        <label class="flex items-center gap-2 border border-slate-200 rounded-xl px-3 py-2"><i data-lucide="wallet" class="w-5 h-5 text-brand-500"></i>
-          <select id="f-price" class="w-full bg-transparent outline-none text-sm font-medium"><option value="">Cualquier precio</option><option value="15">Hasta $15/hr</option><option value="20">Hasta $20/hr</option><option value="25">Hasta $25/hr</option></select></label>
-        <label class="flex items-center gap-2 border border-slate-200 rounded-xl px-3 py-2"><i data-lucide="calendar-clock" class="w-5 h-5 text-brand-500"></i>
-          <select id="f-avail" class="w-full bg-transparent outline-none text-sm font-medium"><option value="">Cualquier horario</option><option value="hoy">Disponible hoy</option><option value="semana">Esta semana</option><option value="finde">Fin de semana</option></select></label>
+        <label class="min-w-0 flex items-center gap-2 border border-slate-200 rounded-xl px-3 py-2"><i data-lucide="globe" class="w-5 h-5 text-brand-500 shrink-0"></i>
+          <select id="f-lang" class="w-full min-w-0 bg-transparent outline-none text-sm font-medium"><option value="">Todos los idiomas</option>${langs.map(l=>`<option>${l}</option>`).join('')}</select></label>
+        <label class="min-w-0 flex items-center gap-2 border border-slate-200 rounded-xl px-3 py-2"><i data-lucide="wallet" class="w-5 h-5 text-brand-500 shrink-0"></i>
+          <select id="f-price" class="w-full min-w-0 bg-transparent outline-none text-sm font-medium"><option value="">Cualquier precio</option><option value="15">Hasta $15/hr</option><option value="20">Hasta $20/hr</option><option value="25">Hasta $25/hr</option></select></label>
+        <label class="min-w-0 flex items-center gap-2 border border-slate-200 rounded-xl px-3 py-2"><i data-lucide="calendar-clock" class="w-5 h-5 text-brand-500 shrink-0"></i>
+          <select id="f-avail" class="w-full min-w-0 bg-transparent outline-none text-sm font-medium"><option value="">Cualquier horario</option><option value="hoy">Disponible hoy</option><option value="semana">Esta semana</option><option value="finde">Fin de semana</option></select></label>
         <button onclick="applyFilters()" class="bg-brand-500 hover:bg-brand-600 text-white font-bold rounded-xl py-3 px-6 flex items-center justify-center gap-2 shadow-lg shadow-brand-500/30"><i data-lucide="search" class="w-5 h-5"></i> Buscar</button>
       </div>
       <div class="mt-6 flex flex-wrap gap-x-8 gap-y-2 text-sm text-white/80">
@@ -234,13 +234,13 @@ function renderCards(){
   const list=T.filter(t=>(!f.lang||t.language===f.lang)&&(!f.price||t.rate<=+f.price)&&(!f.avail||t.availability.includes(f.avail)));
   $('#count').textContent = `${list.length} profesor${list.length!==1?'es':''} encontrado${list.length!==1?'s':''}`;
   $('#cards').innerHTML = list.length ? list.map(t=>`
-  <article class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg transition p-5 flex flex-col gap-4">
-    <div class="flex gap-4">
-      <div class="relative shrink-0"><img src="${t.photo}" alt="${t.name}" class="w-24 h-24 rounded-2xl object-cover"><span class="absolute -bottom-2 -right-2 bg-white rounded-full px-1.5 text-lg shadow">${t.flag}</span></div>
+  <article class="min-w-0 bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg transition p-4 sm:p-5 flex flex-col gap-4">
+    <div class="flex gap-3 sm:gap-4">
+      <div class="relative shrink-0"><img src="${t.photo}" alt="${t.name}" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover"><span class="absolute -bottom-2 -right-2 bg-white rounded-full px-1.5 text-lg shadow">${t.flag}</span></div>
       <div class="flex-1 min-w-0">
         <div class="flex items-start justify-between gap-2">
-          <div><h3 class="font-bold text-lg leading-tight">${t.name}</h3><p class="text-sm text-slate-500">${t.language} · ${t.country}</p></div>
-          <div class="text-right"><p class="text-xl font-extrabold text-brand-600">$${t.rate}</p><p class="text-xs text-slate-500 -mt-1">por hora</p></div>
+          <div class="min-w-0"><h3 class="font-bold text-lg leading-tight">${t.name}</h3><p class="text-sm text-slate-500">${t.language} · ${t.country}</p></div>
+          <div class="text-right shrink-0"><p class="text-xl font-extrabold text-brand-600">$${t.rate}</p><p class="text-xs text-slate-500 -mt-1">por hora</p></div>
         </div>
         <span class="inline-flex items-center gap-1 mt-2 text-xs font-bold px-2.5 py-1 rounded-full ${t.rank===1?'bg-sun-100 text-sun-700':'bg-leaf-100 text-leaf-700'}"><i data-lucide="${t.rank===1?'trophy':'award'}" class="w-3.5 h-3.5"></i>${t.badge}</span>
       </div>
@@ -252,9 +252,9 @@ function renderCards(){
       <div><p class="text-base font-bold text-slate-800">${t.classes.toLocaleString('en-US')}</p>clases</div>
     </div>
     <button onclick="openVideo(${t.id})" class="w-full border-2 border-brand-100 hover:border-brand-500 hover:bg-brand-50 text-brand-600 font-semibold rounded-xl py-2.5 flex items-center justify-center gap-2 transition"><i data-lucide="play-circle" class="w-5 h-5"></i>Ver video de 1:30 min</button>
-    <div class="flex gap-3">
-      <button onclick="go('profile',${t.id})" class="flex-1 bg-navy hover:bg-navy-700 text-white font-semibold rounded-xl py-2.5">Ver perfil completo</button>
-      <button onclick="openChat(${t.id})" class="flex-1 border border-slate-300 hover:bg-slate-50 font-semibold rounded-xl py-2.5 flex items-center justify-center gap-2"><i data-lucide="mail" class="w-4 h-4"></i>Contactar</button>
+    <div class="flex flex-col sm:flex-row gap-3">
+      <button onclick="go('profile',${t.id})" class="flex-1 bg-navy hover:bg-navy-700 text-white font-semibold rounded-xl py-2.5 px-3">Ver perfil completo</button>
+      <button onclick="openChat(${t.id})" class="flex-1 border border-slate-300 hover:bg-slate-50 font-semibold rounded-xl py-2.5 px-3 flex items-center justify-center gap-2"><i data-lucide="mail" class="w-4 h-4"></i>Contactar</button>
     </div>
   </article>`).join('') : `<div class="md:col-span-2 text-center py-16 text-slate-500"><i data-lucide="search-x" class="w-10 h-10 mx-auto mb-2"></i>No hay profesores con esos filtros. Prueba ampliando tu búsqueda.</div>`;
 }
@@ -305,7 +305,7 @@ function renderProfile(){
   <div class="max-w-7xl mx-auto px-4 py-6">
     <button onclick="go('catalog')" class="text-sm font-semibold text-brand-600 flex items-center gap-1 mb-4"><i data-lucide="arrow-left" class="w-4 h-4"></i>Volver a profesores</button>
     <div class="grid lg:grid-cols-3 gap-6 items-start">
-      <div class="lg:col-span-2 space-y-6">
+      <div class="lg:col-span-2 min-w-0 space-y-6">
         <section class="bg-white rounded-2xl border border-slate-200 p-5">
           <div class="flex gap-5 flex-wrap sm:flex-nowrap">
             <img src="${t.photo}" class="w-28 h-28 rounded-2xl object-cover" alt="${t.name}">
@@ -330,7 +330,7 @@ function renderProfile(){
           <div id="tab-content" class="p-5"></div>
         </section>
       </div>
-      <aside id="booking" class="lg:sticky lg:top-20 bg-white rounded-2xl border border-slate-200 shadow-lg p-5"></aside>
+      <aside id="booking" class="min-w-0 lg:sticky lg:top-20 bg-white rounded-2xl border border-slate-200 shadow-lg p-5"></aside>
     </div>
   </div>`;
   setTab(state.tab); renderBooking(); icons();
